@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta name="google-site-verification" content="NBnTeNnHv4ndTYKk7UEJWZDcrwcmgfm2Bhvp8avobsA" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web Code Executor</title>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #0d1117;
+            --sidebar-bg: #161b22;
+            --border-color: #30363d;
+            --text-main: #c9d1d9;
+            --text-muted: #8b949e;
+            --btn-primary: #238636;
+            --btn-primary-hover: #2ea043;
+            --btn-secondary: #21262d;
+            --btn-secondary-hover: #30363d;
+            --accent: #58a6ff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* 상단 네비게이션 바 */
+        header {
+            background-color: var(--sidebar-bg);
+            border-bottom: 1px solid var(--border-color);
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .logo-section .material-icons {
+            color: var(--accent);
+        }
+
+        .action-bar {
+            display: flex;
+            gap: 8px;
+        }
+
+        /* 버튼 공통 스타일 */
+        button, .file-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            font-size: 14px;
+            font-weight: 500;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: background-color 0.2s, border-color 0.2s;
+            user-select: none;
+        }
+
+        .btn-run {
+            background-color: var(--btn-primary);
+            color: #ffffff;
+            border: 1px solid rgba(240,246,252,0.1);
+        }
+
+        .btn-run:hover {
+            background-color: var(--btn-primary-hover);
+        }
+
+        .btn-secondary {
+            background-color: var(--btn-secondary);
+            color: var(--text-main);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--btn-secondary-hover);
+        }
+
+        /* 메인 작업 영역 구조 */
+        .main-container {
+            display: flex;
+            flex: 1;
+            height: calc(100vh - 57px);
+        }
+
+        /* 에디터 섹션 */
+        .editor-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid var(--border-color);
+            background-color: #0b0e14;
+        }
+
+        .section-header {
+            background-color: var(--sidebar-bg);
+            padding: 8px 16px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 13px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        textarea {
+            flex: 1;
+            width: 100%;
+            padding: 16px;
+            background-color: transparent;
+            border: none;
+            color: #e6edf3;
+            font-family: 'Fira Code', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            resize: none;
+            outline: none;
+        }
+
+        /* 결과창 섹션 */
+        .preview-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background-color: #ffffff;
+        }
+
+        .preview-header {
+            background-color: var(--sidebar-bg);
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-muted);
+        }
+
+        iframe {
+            flex: 1;
+            width: 100%;
+            border: none;
+            background-color: #ffffff;
+        }
+
+        /* 파일 인풋 숨기기 */
+        #file-input {
+            display: none;
+        }
+
+        /* 모바일 최적화 미디어 쿼리 */
+        @media (max-width: 768px) {
+            .main-container {
+                flex-direction: column;
+            }
+            .editor-section {
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+                height: 50%;
+            }
+            .preview-section {
+                height: 50%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-section">
+            <span class="material-icons">code</span>
+            <span>HTML LAB</span>
+        </div>
+        <div class="action-bar">
+            <label for="file-input" class="btn-secondary file-label">
+                <span class="material-icons" style="font-size: 18px;">file_upload</span>
+                파일 추가
+            </label>
+            <input type="file" id="file-input" accept=".html,.txt">
+
+            <button class="btn-secondary" onclick="downloadHTML()">
+                <span class="material-icons" style="font-size: 18px;">file_download</span>
+                다운로드
+            </button>
+
+            <button class="btn-run" onclick="runCode()">
+                <span class="material-icons" style="font-size: 18px;">play_arrow</span>
+                실행하기
+            </button>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <div class="editor-section">
+            <div class="section-header">
+                <span class="material-icons" style="font-size: 14px;">edit</span>
+                index.html
+            </div>
+            <textarea id="code-editor" placeholder="이곳에 HTML 코드를 작성하거나 파일을 추가하세요..." spellcheck="false"><!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { font-family: sans-serif; text-align: center; padding-top: 50px; background: #f4f4f9; }
+        h1 { color: #333; }
+        p { color: #666; }
+    </style>
+</head>
+<body>
+    <h1>안녕하세요!</h1>
+    <p>성공적으로 코드가 실행되었습니다.</p>
+</body>
+</html></textarea>
+        </div>
+
+        <div class="preview-section">
+            <div class="section-header preview-header">
+                <span class="material-icons" style="font-size: 14px;">visibility</span>
+                Live Preview
+            </div>
+            <iframe id="preview-window"></iframe>
+        </div>
+    </div>
+
+    <script>
+        const editor = document.getElementById('code-editor');
+        const preview = document.getElementById('preview-window');
+        const fileInput = document.getElementById('file-input');
+
+        // 1. 코드 실행 함수
+        function runCode() {
+            const code = editor.value;
+            const previewDocument = preview.contentDocument || preview.contentWindow.document;
+            previewDocument.open();
+            previewDocument.write(code);
+            previewDocument.close();
+        }
+
+        // 2. 파일 추가 (업로드) 처리
+        fileInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                editor.value = e.target.result;
+                runCode(); // 파일 로드 후 자동 실행
+            };
+            reader.readAsText(file);
+        });
+
+        // 3. 파일 다운로드 함수
+        function downloadHTML() {
+            const code = editor.value;
+            const blob = new Blob([code], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'index.html'; // 기본 저장 파일명
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // 페이지 초기 로드 시 기본 코드 한번 실행
+        window.onload = runCode;
+    </script>
+</body>
+</html>
